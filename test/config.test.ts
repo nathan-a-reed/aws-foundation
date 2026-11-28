@@ -84,7 +84,8 @@ describe('loadConfig', () => {
   it('needs no SERVER_IP_ADDRESS without the prod account', () => {
     const config = loadConfig({ TEST_ACCOUNT_ID: '444455556666' });
 
-    expect(config.hostedZones).toEqual({});
+    expect(config.hostedZones.prod).toBeUndefined();
+    expect(config.hostedZones.test?.zoneName).toBe('test.nathanreed.dev');
   });
 
   it('requires at least one account ID', () => {

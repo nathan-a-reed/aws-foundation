@@ -131,27 +131,32 @@ function loadManagementConfig(
 }
 
 /**
- * The prod zone needs `SERVER_IP_ADDRESS` whenever the prod stage is in the
- * app. Failing without it keeps a deploy from deleting the record.
+ * Hosted zones for the workload environments that have an account ID. The
+ * prod zone needs `SERVER_IP_ADDRESS`; failing without it keeps a deploy from
+ * deleting the record.
  */
 function loadHostedZones(
   variables: Variables,
   accounts: Partial<Record<EnvironmentName, string>>,
 ): FoundationConfig['hostedZones'] {
-  if (!accounts.prod) {
-    return {};
+  const zones: Partial<Record<WorkloadEnvironmentName, HostedZoneConfig>> = {};
+  if (accounts.test) {
+    // Retained so its name servers, copied into the prod zone's delegation
+    // record, never change.
+    zones.test = { zoneName: 'test.nathanreed.dev', records: [], retain: true };
   }
-  const serverIpAddress = readVariable(variables, 'SERVER_IP_ADDRESS', 'ipv4Address');
-  if (!serverIpAddress) {
-    throw new Error('PROD_ACCOUNT_ID also requires SERVER_IP_ADDRESS.');
-  }
-  return {
-    prod: {
+  if (accounts.prod) {
+    const serverIpAddress = readVariable(variables, 'SERVER_IP_ADDRESS', 'ipv4Address');
+    if (!serverIpAddress) {
+      throw new Error('PROD_ACCOUNT_ID also requires SERVER_IP_ADDRESS.');
+    }
+    zones.prod = {
       zoneName: 'nathanreed.dev',
       records: prodZoneRecords({ serverIpAddress }),
       retain: true,
-    },
-  };
+    };
+  }
+  return zones;
 }
 
 /**

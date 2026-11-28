@@ -47,7 +47,7 @@
 - Workflows set `permissions` explicitly, read-only by default, and grant more per job only where needed.
 - Untrusted event data (branch names, titles, bodies) reaches scripts through environment variables, never through `${{ }}` expressions inside `run:`.
 - `pull_request_target` is not used.
-- Prod deploys run only from `main` through a protected GitHub environment that requires approval.
+- Prod deploys run only when started manually from `main`, through a GitHub environment that allows deployments only from `main`.
 
 ## Monitoring
 

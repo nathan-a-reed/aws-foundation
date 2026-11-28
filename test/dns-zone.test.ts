@@ -1,6 +1,8 @@
+import { Stack } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../lib/config.ts';
+import { AccountDnsZone } from '../lib/constructs/account-dns-zone.ts';
 import { addFoundation } from '../lib/foundation-app.ts';
 import { createTestApp, exampleVariables } from './fixtures.ts';
 
@@ -54,14 +56,14 @@ describe('prod hosted zone', () => {
     });
   });
 
-  it('holds every record of the current zone except NS and SOA', () => {
+  it('holds the records of the former zone and the test delegation, and nothing else', () => {
     const zone = { Ref: zoneLogicalId(template) };
     const records = Object.values(template.findResources('AWS::Route53::RecordSet')).map(
       (resource) => (resource as { Properties: unknown }).Properties,
     );
 
     // Values as Route 53 lists them for the current zone.
-    expect(records).toHaveLength(4);
+    expect(records).toHaveLength(5);
     expect(records).toEqual(
       expect.arrayContaining([
         {
@@ -93,6 +95,19 @@ describe('prod hosted zone', () => {
           Type: 'A',
           TTL: '300',
           ResourceRecords: [exampleVariables.SERVER_IP_ADDRESS],
+        },
+        {
+          // Name servers of the test.nathanreed.dev zone.
+          HostedZoneId: zone,
+          Name: 'test.nathanreed.dev.',
+          Type: 'NS',
+          TTL: '3600',
+          ResourceRecords: [
+            'ns-2031.awsdns-61.co.uk.',
+            'ns-1289.awsdns-33.org.',
+            'ns-200.awsdns-25.com.',
+            'ns-587.awsdns-09.net.',
+          ],
         },
       ]),
     );
@@ -142,5 +157,20 @@ describe('test hosted zone', () => {
       Description: 'Name servers of the test.nathanreed.dev hosted zone',
       Value: { 'Fn::Join': [',', { 'Fn::GetAtt': [zoneLogicalId(template), 'NameServers'] }] },
     });
+  });
+});
+
+describe('AccountDnsZone', () => {
+  it('rejects an NS record at the zone apex', () => {
+    const stack = new Stack(createTestApp(), 'Stack');
+
+    expect(
+      () =>
+        new AccountDnsZone(stack, 'DnsZone', {
+          zoneName: 'example.com',
+          retain: false,
+          records: [{ type: 'NS', name: '', ttlSeconds: 3600, values: ['ns1.example.net.'] }],
+        }),
+    ).toThrow('An NS record in example.com needs a subdomain name.');
   });
 });

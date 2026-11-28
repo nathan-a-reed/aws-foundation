@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. The prod trigger and approval are superseded by [ADR 0009](0009-manual-prod-deploys.md).
 
 ## Context
 

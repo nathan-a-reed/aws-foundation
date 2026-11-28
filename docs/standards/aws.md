@@ -51,6 +51,7 @@ The domain is registered at GoDaddy, and its name servers point to the `nathanre
 | `portfolio-site` | `nathanreed.dev` (`www` redirects to apex) | `test.nathanreed.dev` |
 | `outage-atlas` | To be decided | To be decided |
 | `nasa-rag` | To be decided | To be decided |
+| `personal-mcp` | `personal-mcp.nathanreed.dev` | `personal-mcp.test.nathanreed.dev` |
 
 Mailbox records (MX, SPF, DKIM, DMARC) for the domain live in the prod zone and are managed by `aws-foundation`. Application email is sent through Amazon SES in prod with Easy DKIM and a custom MAIL FROM subdomain, so the mailbox provider's records stay unchanged.
 

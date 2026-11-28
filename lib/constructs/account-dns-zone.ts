@@ -3,6 +3,7 @@ import {
   ARecord,
   CnameRecord,
   MxRecord,
+  NsRecord,
   PublicHostedZone,
   RecordTarget,
   TxtRecord,
@@ -38,8 +39,14 @@ export interface ADnsRecord extends RecordBase {
   readonly values: readonly string[];
 }
 
+/** Delegates a subdomain to another zone's name servers. */
+export interface NsDnsRecord extends RecordBase {
+  readonly type: 'NS';
+  readonly values: readonly string[];
+}
+
 /** One record set: every value for a name and type. */
-export type DnsRecord = MxDnsRecord | TxtDnsRecord | CnameDnsRecord | ADnsRecord;
+export type DnsRecord = MxDnsRecord | TxtDnsRecord | CnameDnsRecord | ADnsRecord | NsDnsRecord;
 
 export interface AccountDnsZoneProps {
   readonly zoneName: string;
@@ -97,6 +104,13 @@ export class AccountDnsZone extends Construct {
             ...common,
             target: RecordTarget.fromIpAddresses(...record.values),
           });
+          break;
+        case 'NS':
+          // The zone owns its apex NS record; only subdomains can be delegated.
+          if (record.name === '') {
+            throw new Error(`An NS record in ${props.zoneName} needs a subdomain name.`);
+          }
+          new NsRecord(this, recordConstructId, { ...common, values: [...record.values] });
           break;
       }
     }

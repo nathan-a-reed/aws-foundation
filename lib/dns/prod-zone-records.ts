@@ -6,9 +6,10 @@ export interface ProdZoneValues {
 }
 
 /**
- * Records of the `nathanreed.dev` zone, copied from the zone in the
- * management account, without its NS and SOA records. Values that are
- * personal data come from deploy-time variables.
+ * Records of the `nathanreed.dev` zone: those copied from the zone formerly in
+ * the management account, without its NS and SOA records, and the delegation
+ * of `test.nathanreed.dev`. Values that are personal data come from
+ * deploy-time variables.
  */
 export function prodZoneRecords(values: ProdZoneValues): DnsRecord[] {
   return [
@@ -36,6 +37,19 @@ export function prodZoneRecords(values: ProdZoneValues): DnsRecord[] {
       name: 'server',
       ttlSeconds: 300,
       values: [values.serverIpAddress],
+    },
+    {
+      // Name servers of the test.nathanreed.dev zone, from the
+      // Foundation-Test-Baseline stack output (ADR 0010).
+      type: 'NS',
+      name: 'test',
+      ttlSeconds: 3600,
+      values: [
+        'ns-2031.awsdns-61.co.uk.',
+        'ns-1289.awsdns-33.org.',
+        'ns-200.awsdns-25.com.',
+        'ns-587.awsdns-09.net.',
+      ],
     },
   ];
 }

@@ -6,7 +6,7 @@
 
 Development is trunk-based. `main` is always deployable and protected: changes land only through pull requests that pass the required checks. Branches are short-lived, cut from the latest `main`, scoped to one ticket, and deleted after merge.
 
-Environments are deployment stages, not branches. A merge to `main` deploys to test; promotion to prod requires approval. Each repository's README describes its pipeline.
+Environments are deployment stages, not branches. A merge to `main` deploys to test; prod is deployed only when someone starts the prod deploy workflow from `main`. Each repository's README describes its pipeline.
 
 ## Tickets
 

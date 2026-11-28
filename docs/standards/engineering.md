@@ -105,7 +105,7 @@ Practices:
 |---|---|---|
 | Unit | Functions, components, constructs | Every pull request |
 | Infrastructure assertions | Synthesized CloudFormation | Every pull request |
-| Smoke | Deployed endpoints and critical user paths | After each test deploy, before prod approval |
+| Smoke | Deployed endpoints and critical user paths | After each test deploy, before the prod deploy |
 
 ## Architecture decision records
 

@@ -10,7 +10,7 @@ All accounts belong to one AWS Organization. Workloads run in `us-east-1`.
 |---|---|---|
 | Management | Organization, IAM Identity Center, billing, budgets, organization trail | Manual deploys from a workstation; rare |
 | Test | Test stage of every application, `test.nathanreed.dev` zone | CI/CD on merge to `main` |
-| Prod | Prod stage of every application, `nathanreed.dev` zone | CI/CD after approval |
+| Prod | Prod stage of every application, `nathanreed.dev` zone | CI/CD, started manually from `main` |
 
 - Test and prod sit in a `Workloads` organizational unit with service control policies that deny leaving the organization, deny actions outside `us-east-1` other than global services, deny root user actions, and protect the organization trail.
 - People sign in through IAM Identity Center. There are no IAM users or long-lived access keys. The root user has MFA and is not used day to day.

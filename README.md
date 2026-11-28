@@ -78,7 +78,7 @@ docs/standards/   Synced from engineering-standards
 - **Guardrails apply to the `Workloads` OU** ([ADR 0004](docs/adr/0004-organization-guardrails.md)). Two service control policies deny leaving the organization, changing the organization trail, root user actions outside centralized root access, and actions outside `us-east-1` other than global services. An organization trail records management events from every account.
 - **Budgets and anomaly alerts track gross spend** ([ADR 0003](docs/adr/0003-budgets-and-cost-anomaly-detection.md)). Credits and refunds are excluded, and one customer managed anomaly monitor covers all three accounts.
 - **GitHub Actions deploy through one OIDC role per repository and account** ([ADR 0005](docs/adr/0005-github-oidc-deployment-roles.md)). A role trusts only its repository's immutable OIDC subject, `repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:<test|prod>` ([ADR 0008](docs/adr/0008-immutable-oidc-subjects.md)), and can only assume the CDK bootstrap roles. See [Deployment roles](#deployment-roles).
-- **A push to `main` deploys test, then prod after approval** ([ADR 0006](docs/adr/0006-deploy-workload-stacks-from-github-actions.md)), through the `Deploy` workflow. Each job synthesizes only its own account's stage.
+- **A push to `main` deploys test; prod is deployed only when started by hand** ([ADR 0006](docs/adr/0006-deploy-workload-stacks-from-github-actions.md), [ADR 0009](docs/adr/0009-manual-prod-deploys.md)), through the `Deploy test` and `Deploy prod` workflows. Each job synthesizes only its own account's stage.
 - **The management stack is deployed only from a workstation** ([ADR 0002](docs/adr/0002-deploy-management-stack-from-workstation.md)). CI has no access to the management account, and every account's bootstrap roles trust only that account.
 - **Node.js runs the TypeScript directly** through its built-in type stripping, so there is no compile step or TypeScript runner. Code uses only erasable syntax (no enums, namespaces, or parameter properties), and relative imports end in `.ts`. `tsc` runs as a type check only.
 - **cdk-nag runs as a CDK policy validation plugin.** Any `AwsSolutions` finding fails synthesis. Acknowledge a finding on the specific resource, with a reason:
@@ -167,7 +167,7 @@ $env:SERVER_IP_ADDRESS = '192.0.2.10'
 
 Tests use Vitest against the synthesized app, with `aws-cdk-lib/assertions` for template properties. They need no AWS credentials or network access. They cover configuration validation, stack placement and tags, that cdk-nag blocks non-compliant resources in every stack, budgets and anomaly alerts, the SCP statements and their attachment, the trail and its bucket's encryption, public access block, TLS policy, and expiration, the root sign-in alert, the deployment roles' trust conditions and permissions, and the prod zone's records, retention, and `/foundation/dns/` parameters. The test app loads the feature flags from `cdk.json`, so tests see the same templates as `cdk synth`.
 
-Pull requests run three checks: `Quality` (format, lint, type check), `Tests`, and `Synth` (`cdk synth` with cdk-nag, using example account IDs). Pushes to `main` run the `Deploy` workflow (see [Deployment](#deployment)).
+Pull requests run three checks: `Quality` (format, lint, type check), `Tests`, and `Synth` (`cdk synth` with cdk-nag, using example account IDs). Pushes to `main` run the `Deploy test` workflow (see [Deployment](#deployment)).
 
 ## Bootstrapping
 
@@ -278,7 +278,13 @@ After the first deploy of the budgets, complete these one-time steps in the mana
 
 The root sign-in alert catches console sign-ins recorded in `us-east-1`. A sign-in through another Region's endpoint is still recorded by the trail but does not raise an alert.
 
-**Test and prod** are deployed by the `Deploy` workflow on every push to `main` ([ADR 0006](docs/adr/0006-deploy-workload-stacks-from-github-actions.md)). The `Deploy test` job deploys `Test/*`; the `Deploy prod` job then waits for approval in the `prod` environment and deploys `Prod/*`. Each job reads `AWS_ACCOUNT_ID` and `AWS_DEPLOY_ROLE_ARN` from its GitHub environment and sets only its own account ID, so the app it synthesizes contains no management stack. The `prod` environment must require a reviewer and allow deployments only from `main`.
+**Test** is deployed by the `Deploy test` workflow on every push to `main` ([ADR 0006](docs/adr/0006-deploy-workload-stacks-from-github-actions.md)). **Prod** is deployed only when you run the `Deploy prod` workflow from `main` ([ADR 0009](docs/adr/0009-manual-prod-deploys.md)), after `Deploy test` has succeeded for the change. Run it from **Actions → Deploy prod → Run workflow** with the `main` branch, or with the GitHub CLI:
+
+```bash
+gh workflow run deploy-prod.yml --repo nathan-a-reed/aws-foundation --ref main
+```
+
+Each job reads `AWS_ACCOUNT_ID` and `AWS_DEPLOY_ROLE_ARN` from its GitHub environment and sets only its own account ID, so the app it synthesizes contains no management stack. Neither environment requires a reviewer; the `prod` environment allows deployments only from `main`.
 
 To deploy test or prod from a workstation instead, for example when the pipeline is unavailable, sign in with `aws sso login --profile management`, check out `main`, and run:
 
@@ -331,7 +337,7 @@ steps:
 
 The prod baseline stack defines the public `nathanreed.dev` hosted zone ([ADR 0007](docs/adr/0007-prod-hosted-zone.md)) with the records in `lib/dns/prod-zone-records.ts`: every record of the zone Route 53 created in the management account at registration, except NS and SOA. The zone is kept if the stack is deleted. Its name servers are a stack output, and the registered domain points to them after the cutover in the DNS migration runbook.
 
-The `server` A record holds the home lab address from `SERVER_IP_ADDRESS`, which stays out of this public repository. Synthesizing the prod stage without it fails, so a deploy cannot remove the record. The `Deploy prod` job reads it from the `SERVER_IP_ADDRESS` secret in the `prod` GitHub environment; secrets are masked in the public workflow logs.
+The `server` A record holds the home lab address from `SERVER_IP_ADDRESS`, which stays out of this public repository. Synthesizing the prod stage without it fails, so a deploy cannot remove the record. The `Deploy prod` workflow reads it from the `SERVER_IP_ADDRESS` secret in the `prod` GitHub environment; secrets are masked in the public workflow logs.
 
 Change records only in `lib/dns/prod-zone-records.ts`. Records added by hand in the console are not tracked.
 

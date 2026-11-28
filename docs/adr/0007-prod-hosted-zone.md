@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. Correction (FND-16): the domain is registered at GoDaddy, not in the management account. Only the old hosted zone was there; GoDaddy now points the domain to the prod zone's name servers.
 
 ## Context
 

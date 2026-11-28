@@ -105,11 +105,42 @@ describe('prod hosted zone', () => {
   });
 });
 
-describe('test account', () => {
-  it('has no hosted zone or DNS parameters yet', () => {
-    const template = baselineTemplate('test');
+describe('test hosted zone', () => {
+  const template = baselineTemplate('test');
 
-    template.resourceCountIs('AWS::Route53::HostedZone', 0);
-    template.resourceCountIs('AWS::SSM::Parameter', 0);
+  it('is the public test.nathanreed.dev zone with no records of its own', () => {
+    template.resourceCountIs('AWS::Route53::HostedZone', 1);
+    template.hasResourceProperties('AWS::Route53::HostedZone', {
+      Name: 'test.nathanreed.dev.',
+      VpcConfigurations: Match.absent(),
+    });
+    template.resourceCountIs('AWS::Route53::RecordSet', 0);
+  });
+
+  it('is kept if the stack is deleted, so the delegation stays valid', () => {
+    template.hasResource('AWS::Route53::HostedZone', {
+      DeletionPolicy: 'Retain',
+      UpdateReplacePolicy: 'Retain',
+    });
+  });
+
+  it('publishes the zone name and ID for applications', () => {
+    template.hasResourceProperties('AWS::SSM::Parameter', {
+      Name: '/foundation/dns/zone-name',
+      Type: 'String',
+      Value: 'test.nathanreed.dev',
+    });
+    template.hasResourceProperties('AWS::SSM::Parameter', {
+      Name: '/foundation/dns/zone-id',
+      Type: 'String',
+      Value: { Ref: zoneLogicalId(template) },
+    });
+  });
+
+  it('outputs the name servers for the delegation', () => {
+    template.hasOutput('*', {
+      Description: 'Name servers of the test.nathanreed.dev hosted zone',
+      Value: { 'Fn::Join': [',', { 'Fn::GetAtt': [zoneLogicalId(template), 'NameServers'] }] },
+    });
   });
 });

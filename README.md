@@ -2,7 +2,7 @@
 
 AWS Organization baseline for the `nathanreed.dev` projects: accounts and guardrails, sign-in through IAM Identity Center, GitHub deployment roles, DNS, and budgets. Application repositories build on it through a small contract of SSM parameters.
 
-**Status:** the management stack defines the organization trail, service control policies, root sign-in alert, budgets, and cost anomaly detection. The test and prod baseline stacks define the GitHub OIDC deployment roles and are deployed by GitHub Actions. DNS is added next.
+**Status:** the management stack defines the organization trail, service control policies, root sign-in alert, budgets, and cost anomaly detection. The test and prod baseline stacks define the GitHub OIDC deployment roles and the `test.nathanreed.dev` and `nathanreed.dev` hosted zones, and are deployed by GitHub Actions.
 
 ## Accounts
 
@@ -56,7 +56,7 @@ flowchart LR
 | Stack | Account | Contains |
 |---|---|---|
 | `Foundation-Management-Organization` | Management | Service control policies, organization trail, budgets, cost anomaly detection |
-| `Foundation-Test-Baseline` | Test | GitHub OIDC provider and deployment roles; later the `test.nathanreed.dev` zone and `/foundation/` parameters |
+| `Foundation-Test-Baseline` | Test | GitHub OIDC provider and deployment roles, `test.nathanreed.dev` zone, `/foundation/` parameters |
 | `Foundation-Prod-Baseline` | Prod | GitHub OIDC provider and deployment roles, `nathanreed.dev` zone, `/foundation/` parameters |
 
 ```
@@ -340,6 +340,8 @@ The prod baseline stack defines the public `nathanreed.dev` hosted zone ([ADR 00
 The `server` A record holds the home lab address from `SERVER_IP_ADDRESS`, which stays out of this public repository. Synthesizing the prod stage without it fails, so a deploy cannot remove the record. The `Deploy prod` workflow reads it from the `SERVER_IP_ADDRESS` secret in the `prod` GitHub environment; secrets are masked in the public workflow logs.
 
 Change records only in `lib/dns/prod-zone-records.ts`. Records added by hand in the console are not tracked.
+
+The test baseline stack defines the public `test.nathanreed.dev` hosted zone with the same `/foundation/dns/` parameters, for test applications ([ADR 0010](docs/adr/0010-test-subdomain-delegation.md)). It has no records of its own and is kept if the stack is deleted, so its name servers never change. The prod zone delegates `test` to it with an NS record that lists those name servers, from the `Foundation-Test-Baseline` stack output.
 
 ## Expected cost
 

@@ -8,7 +8,7 @@ All accounts belong to one AWS Organization. Workloads run in `us-east-1`.
 
 | Account | Contains | Changed by |
 |---|---|---|
-| Management | Organization, IAM Identity Center, billing, budgets, organization trail, domain registration | Manual deploys from a workstation; rare |
+| Management | Organization, IAM Identity Center, billing, budgets, organization trail | Manual deploys from a workstation; rare |
 | Test | Test stage of every application, `test.nathanreed.dev` zone | CI/CD on merge to `main` |
 | Prod | Prod stage of every application, `nathanreed.dev` zone | CI/CD after approval |
 
@@ -44,7 +44,7 @@ Applications read foundation resources only through SSM parameters under `/found
 
 ## DNS
 
-The domain is registered in the management account, and its name servers point to the `nathanreed.dev` zone in prod. The prod zone delegates `test.nathanreed.dev` to a zone in test.
+The domain is registered at GoDaddy, and its name servers point to the `nathanreed.dev` zone in prod. The prod zone delegates `test.nathanreed.dev` to a zone in test with an NS record.
 
 | Application | Prod | Test |
 |---|---|---|
@@ -58,7 +58,7 @@ Test environments return `X-Robots-Tag: noindex`.
 
 ## Deployment access
 
-- GitHub Actions authenticate through OIDC. Each repository has one deployment role per account. Its trust policy is limited to that repository and GitHub environment (`repo:<owner>/<repo>:environment:<test|prod>`).
+- GitHub Actions authenticate through OIDC. Each repository has one deployment role per account. Its trust policy is limited to that repository and GitHub environment through GitHub's immutable subject claim (`repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:<test|prod>`), which every repository keeps turned on.
 - Deployment roles may only assume the CDK bootstrap roles. CloudFormation performs the changes.
 - CodePipeline pipelines reach GitHub through the foundation's CodeConnections connection.
 - Account IDs and role ARNs are GitHub environment variables, never source.

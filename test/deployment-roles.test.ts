@@ -16,6 +16,7 @@ const subjectPrefixes: Record<string, string> = {
   'nathan-a-reed/portfolio-site': 'repo:nathan-a-reed@149594858/portfolio-site@1471033471',
   'nathan-a-reed/outage-atlas': 'repo:nathan-a-reed@149594858/outage-atlas@1471013954',
   'nathan-a-reed/nasa-rag': 'repo:nathan-a-reed@149594858/nasa-rag@1471014189',
+  'nathan-a-reed/personal-mcp': 'repo:nathan-a-reed@149594858/personal-mcp@1476056359',
 };
 const repositories = Object.keys(subjectPrefixes);
 

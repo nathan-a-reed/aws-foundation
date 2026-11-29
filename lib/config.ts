@@ -12,6 +12,14 @@ export interface HostedZoneConfig {
   readonly records: readonly DnsRecord[];
   /** Keep the zone if its stack is deleted. */
   readonly retain: boolean;
+  /** Adds an SES sending identity for the zone's domain. */
+  readonly emailSending?: EmailSendingConfig;
+}
+
+/** SES sending identity for a hosted zone's domain. */
+export interface EmailSendingConfig {
+  /** Subdomain used as the custom MAIL FROM domain. */
+  readonly mailFromSubdomain: string;
 }
 
 /** Monthly cost limits in US dollars. */
@@ -154,6 +162,7 @@ function loadHostedZones(
       zoneName: 'nathanreed.dev',
       records: prodZoneRecords({ serverIpAddress }),
       retain: true,
+      emailSending: { mailFromSubdomain: 'mail' },
     };
   }
   return zones;

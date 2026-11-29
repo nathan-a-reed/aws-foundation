@@ -341,11 +341,13 @@ The `server` A record holds the home lab address from `SERVER_IP_ADDRESS`, which
 
 Change records only in `lib/dns/prod-zone-records.ts`. Records added by hand in the console are not tracked.
 
+The prod baseline stack also defines the SES sending identity for `nathanreed.dev` ([ADR 0011](docs/adr/0011-ses-sending-identity.md)): Easy DKIM with 2048-bit keys, and `mail.nathanreed.dev` as the custom MAIL FROM domain. The identity adds its three DKIM CNAME records and the MAIL FROM MX and SPF records to the zone itself, because their values exist only once SES creates the identity. Applications read its ARN from `/foundation/ses/identity-arn`. SES production access, which lets it deliver to unverified addresses, is granted once in the prod account's SES console.
+
 The test baseline stack defines the public `test.nathanreed.dev` hosted zone with the same `/foundation/dns/` parameters, for test applications ([ADR 0010](docs/adr/0010-test-subdomain-delegation.md)). It has no records of its own and is kept if the stack is deleted, so its name servers never change. The prod zone delegates `test` to it with an NS record that lists those name servers, from the `Foundation-Test-Baseline` stack output.
 
 ## Expected cost
 
-Budgets without actions and Cost Anomaly Detection have no charge. The first copy of management events delivered by a trail is free, so the organization trail costs only its S3 storage, a few cents a month. CDK bootstrap adds an S3 bucket and an ECR repository per account, which cost cents while they hold little. IAM roles and OIDC providers have no charge. Once complete, the foundation is expected to cost about $1–2 per month, mostly the two Route 53 hosted zones at $0.50 each, within the $5 management budget and the workload account budgets.
+Budgets without actions and Cost Anomaly Detection have no charge. The first copy of management events delivered by a trail is free, so the organization trail costs only its S3 storage, a few cents a month. CDK bootstrap adds an S3 bucket and an ECR repository per account, which cost cents while they hold little. IAM roles and OIDC providers have no charge. The SES identity has no idle cost; SES charges per message sent. Once complete, the foundation is expected to cost about $1–2 per month, mostly the two Route 53 hosted zones at $0.50 each, within the $5 management budget and the workload account budgets.
 
 ## Standards
 

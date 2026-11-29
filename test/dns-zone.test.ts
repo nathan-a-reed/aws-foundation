@@ -56,11 +56,12 @@ describe('prod hosted zone', () => {
     });
   });
 
-  it('holds the records of the former zone and the test delegation, and nothing else', () => {
+  it('holds the records of the former zone and the test delegation, besides the SES records', () => {
     const zone = { Ref: zoneLogicalId(template) };
-    const records = Object.values(template.findResources('AWS::Route53::RecordSet')).map(
-      (resource) => (resource as { Properties: unknown }).Properties,
-    );
+    // The SES sending identity's records are covered in email-sending.test.ts.
+    const records = Object.entries(template.findResources('AWS::Route53::RecordSet'))
+      .filter(([logicalId]) => !logicalId.startsWith('EmailSending'))
+      .map(([, resource]) => (resource as { Properties: unknown }).Properties);
 
     // Values as Route 53 lists them for the current zone.
     expect(records).toHaveLength(5);

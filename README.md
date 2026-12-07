@@ -307,7 +307,7 @@ Each repository in `deploymentRepositories` (`lib/config.ts`) has a role in test
 - The trust policy accepts only GitHub OIDC tokens with audience `sts.amazonaws.com` and the repository's immutable subject `repo:<owner>@<owner-id>/<repo>@<repo-id>:environment:<test|prod>`, so only jobs that run in that repository's matching GitHub environment can assume it.
 - The role can only assume the account's CDK deploy, file publishing, and image publishing bootstrap roles. CloudFormation makes the changes.
 
-The repositories are `aws-foundation`, `portfolio-site`, `outage-atlas`, `nasa-rag`, and `personal-mcp`. To add one, add it to the list with its owner and repository IDs (the `sub_claim_prefix` from `gh api repos/<owner>/<repo>/actions/oidc/customization/sub`), deploy the test and prod baseline stacks, and set its GitHub environment variables.
+The repositories are `aws-foundation`, `portfolio-site`, `outage-atlas`, `nasa-rag`, `personal-mcp`, and `chat-widget`. To add one, add it to the list with its owner and repository IDs (the `sub_claim_prefix` from `gh api repos/<owner>/<repo>/actions/oidc/customization/sub`), deploy the test and prod baseline stacks, and set its GitHub environment variables.
 
 After deploying a baseline stack, set the variables in each repository's GitHub environment from the stack outputs. Each repository needs `test` and `prod` environments; `prod` should require approval and allow deployments only from `main`. With the GitHub CLI, for `aws-foundation` in test:
 

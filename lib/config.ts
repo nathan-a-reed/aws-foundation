@@ -201,6 +201,7 @@ export function loadConfig(variables: Variables): FoundationConfig {
       { fullName: 'nathan-a-reed/outage-atlas', ownerId: 149594858, id: 1471013954 },
       { fullName: 'nathan-a-reed/nasa-rag', ownerId: 149594858, id: 1471014189 },
       { fullName: 'nathan-a-reed/personal-mcp', ownerId: 149594858, id: 1476056359 },
+      { fullName: 'nathan-a-reed/chat-widget', ownerId: 149594858, id: 1486314083 },
     ],
     hostedZones: loadHostedZones(variables, accounts),
     accounts,

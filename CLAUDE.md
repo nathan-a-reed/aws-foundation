@@ -9,7 +9,7 @@ AWS Organization baseline shared by every application: accounts and guardrails, 
 | Jira project | `FND`: https://nathan-a-reed.atlassian.net/browse/FND |
 | Confluence space | `ENG` (Engineering): https://nathan-a-reed.atlassian.net/wiki/spaces/ENG |
 | Default branch | `main` |
-| Related repos | `engineering-standards` (source of `docs/standards/`), `portfolio-site` (planned), `outage-atlas`, `nasa-rag`, `personal-mcp`, `chat-widget` |
+| Related repos | `engineering-standards` (source of `docs/standards/`), `portfolio-site` (planned), `outage-atlas`, `nasa-rag`, `personal-mcp`, `chat-widget`, `pixel-machines` |
 
 ## Standards
 
